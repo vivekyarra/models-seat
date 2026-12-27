@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Model's Seat</title>
-<meta name="description" content="Do an AI agent's job with exactly what it gets: one question, one tool, raw text back.">
+<title>Can you do an AI's job?</title>
+<meta name="description" content="One question. One search tool. About two minutes.">
 <style>
 :root{--paper:#f3f1ea;--ink:#1c1b19;--dim:#6b675e;--line:#cfcabd;--mark:#d8402b;--ok:#1f6f4a;--field:#fffefa}
 *{box-sizing:border-box}
@@ -24,7 +24,17 @@ button{font:inherit;font-weight:700;padding:10px 18px;border:0;background:var(--
 button:disabled{opacity:.5;cursor:wait}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
 a{color:inherit}.err{color:var(--mark);min-height:1.5em;margin:10px 0 0}.small{font-size:13px;color:var(--dim)}
-.two{display:grid;gap:18px}@media(min-width:720px){.two{grid-template-columns:3fr 2fr}}
+#seat{position:fixed;inset:0;max-width:860px;margin:0 auto;padding:16px 16px 12px;display:flex;flex-direction:column;gap:10px;background:var(--paper)}
+#seat form{border:0;background:none;padding:0;margin:0;display:grid;gap:0 8px;align-items:end}
+#call{grid-template-columns:1fr 1fr 64px}#call button{grid-column:1/-1}#final{grid-template-columns:1fr auto}
+#seat label{margin:0 0 8px;font-size:13px}#seat form button{margin-bottom:8px}
+#seat .err,#seat .hint{grid-column:1/-1;margin:0;min-height:0}#seat .hint{font-size:12px;grid-row:2}
+#seat .hint{margin-bottom:8px}#seat .result{flex:1;min-height:0;max-height:none;font-size:13px}
+.q{font-size:clamp(20px,4.4vw,32px);margin:0}
+summary{cursor:pointer;font-size:12px;color:var(--dim)}
+.sheet{position:fixed;inset:0 0 40px;overflow:auto;background:var(--field);padding:16px;font-size:14px;border-bottom:1px solid var(--ink)}
+details[open] summary{position:fixed;bottom:0;left:0;right:0;height:40px;padding:10px 16px;background:var(--paper)}
+@media(min-width:620px){#call{grid-template-columns:1fr 1fr 90px auto}#call button{grid-column:auto}}
 .hours{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end;height:130px;margin:14px 0 4px}
 .hours div{background:var(--mark);min-height:2px}.hours div.hit{background:var(--ok)}
 .axis{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
@@ -33,61 +43,57 @@ a{color:inherit}.err{color:var(--mark);min-height:1.5em;margin:10px 0 0}.small{f
 </head>
 <body><main>
 <section id="intro">
-  <h1>The Model's Seat</h1>
-  <p>You are about to do an AI agent's job. You get exactly what it gets: one question, one tool, and raw text back. Nothing else.</p>
-  <p>It takes about two minutes. Then you see how you did.</p>
-  <button id="begin">Take the seat</button>
-  <p class="small" style="margin-top:18px">Your tool calls, your answer and your timing are sent to Sentry as a trace and may appear, anonymously, in a public write-up. No name, email or IP address is saved with them.</p>
+  <h1>Can you do an AI's job?</h1>
+  <p>One question. One search tool. About two minutes.</p>
+  <button id="begin">Start</button>
+  <p class="small" style="margin-top:18px">What you type is recorded anonymously for a public write-up. Wrong answers are welcome.</p>
 </section>
 
 <section id="seat" hidden>
-  <div class="role">system</div><div class="block" id="system"></div>
-  <div class="role">tool</div>
-  <div class="block"><b>git_log</b> <span id="desc"></span><dl id="params"></dl></div>
-  <div class="role">user</div><div class="block" id="question"></div>
-  <div id="log" aria-live="polite"></div>
-  <div class="two">
-    <form id="call">
-      <h2>Call the tool</h2>
-      <label>start_timestamp<input name="start_timestamp" autocomplete="off" maxlength="40"></label>
-      <label>end_timestamp<input name="end_timestamp" autocomplete="off" maxlength="40"></label>
-      <label>max_count<input name="max_count" inputmode="numeric" autocomplete="off"></label>
-      <button>Run git_log</button><p class="err" role="alert"></p>
-    </form>
-    <form id="final">
-      <h2>Or answer</h2>
-      <label>Number of commits<input name="answer" inputmode="numeric" autocomplete="off" required></label>
-      <button>Submit answer</button><p class="err" role="alert"></p>
-    </form>
-  </div>
+  <h2 id="question" class="q"></h2>
+  <form id="call">
+    <label>From<input name="start_timestamp" autocomplete="off" maxlength="40"></label>
+    <label>To<input name="end_timestamp" autocomplete="off" maxlength="40"></label>
+    <label>Show<input name="max_count" inputmode="numeric" autocomplete="off" placeholder="10"></label>
+    <button>Search</button>
+    <p class="small hint">Like 2024-01-15T14:30:25, 2 weeks ago, 2024-01-15 or Jan 15 2024</p>
+    <p class="err" role="alert"></p>
+  </form>
+  <div class="result" id="log" tabindex="0" aria-live="polite">Results show up here. Count the commits (saved changes), then type the number below.</div>
+  <form id="final">
+    <label>How many?<input name="answer" inputmode="numeric" autocomplete="off" required></label>
+    <button>Submit</button>
+    <p class="err" role="alert"></p>
+  </form>
+  <details id="docs"><summary>The exact text the AI gets</summary><div class="sheet">
+    <div class="role">system</div><div class="block" id="system"></div>
+    <div class="role">tool</div><div class="block"><b>git_log</b> <span id="desc"></span><dl id="params"></dl></div>
+  </div></details>
 </section>
 
 <section id="done" hidden>
   <h1 id="verdict"></h1><p id="explain"></p>
   <div id="strip" hidden>
-    <h2>Your call, asked at every hour of the day</h2>
+    <h2>Your search, at every hour of the day</h2>
     <p id="stripnote"></p>
     <div class="hours" id="hours" role="img"></div>
     <div class="axis"><span>midnight</span><span>noon</span><span>11 pm</span></div>
   </div>
-  <p class="small" id="trace" style="margin-top:22px"></p>
+  <p style="margin-top:22px"><a href="/results">See how the AI did</a></p>
+  <p class="small" id="trace"></p>
 </section>
 </main>
 <script type="module">
 const $ = (s) => document.querySelector(s);
-const add = (role, text, cls = "block") => {
-  const r = document.createElement("div"); r.className = "role"; r.textContent = role;
-  const b = document.createElement("div"); b.className = cls; b.textContent = text;
-  if (cls === "result") b.tabIndex = 0;
-  $("#log").append(r, b); r.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-};
+const show = (text) => { $("#log").textContent = text; $("#log").scrollTop = 0; };
 const post = async (url, body) => {
   const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({ error: "The server did not answer. Try again." }));
   if (!r.ok) throw new Error(j.error); return j;
 };
 const s = { id: crypto.randomUUID(), turns: [], start: 0 };
-let skew = 0;
+let skew = 0, docs = false;
+$("#docs").ontoggle = () => { docs = true; };
 
 $("#begin").onclick = async () => {
   $("#begin").disabled = true;
@@ -108,10 +114,10 @@ guard($("#call"), async (args) => {
   for (const k in args) if (!args[k].trim()) delete args[k];
   const start = Date.now() + skew; const r = await post("/api/tool", args); const end = Date.now() + skew;
   s.turns.push({ args, start, end, at: r.at });
-  add("you", `git_log(${JSON.stringify(args)})`); add("tool result", r.text, "result");
+  show(r.text);
 });
 guard($("#final"), async ({ answer }) => {
-  const r = await post("/api/finish", { ...s, answer: answer.trim() });
+  const r = await post("/api/finish", { ...s, answer: answer.trim(), docs });
   $("#seat").hidden = true; $("#done").hidden = false; scrollTo(0, 0);
   $("#verdict").textContent = r.correct ? `${r.truth}. Correct.` : `You said ${Number(answer)}. It was ${r.truth}.`;
   const moving = r.calls.filter((c) => new Set(c.byHour).size > 1).at(-1), empty = r.calls.find((c) => c.args.start_timestamp && c.count === 0);

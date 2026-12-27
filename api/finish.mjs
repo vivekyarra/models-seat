@@ -20,7 +20,7 @@ export default async function handler(req, res) {
       last = e;
       return { args, start: s, end: e, result: runTool(args, at) }; // recomputed, never trusted from the page
     });
-    const traceId = await sendHumanTrace({ id: b.id, turns, answer, start, end });
+    const traceId = await sendHumanTrace({ id: b.id, turns, answer, start, end, docs: b.docs });
     const now = Math.floor(end / 1000);
     res.json({ correct: answer === TRUTH, truth: TRUTH, traceId, calls: turns.map((t) => ({ args: t.args, count: t.result.count, byHour: byHour(t.args, now) })) });
   } catch (e) {
