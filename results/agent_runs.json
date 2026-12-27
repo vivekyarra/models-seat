@@ -1228,5 +1228,75 @@
   "seconds": 30.7,
   "text": "",
   "env": "experiment"
+ },
+ {
+  "trace": "17dc931da61944498ed09ef11b634e3a",
+  "model": "gemma-4-26b-a4b-it",
+  "server": "original",
+  "at": "2026-12-27T17:38:49+0530",
+  "calls": [
+   {
+    "start_timestamp": "2025-03-28T00:00:00+05:30",
+    "end_timestamp": "2025-03-28T23:59:59+05:30",
+    "returned": 10
+   }
+  ],
+  "in": 2652,
+  "out": 2845,
+  "answer": 10,
+  "correct": false,
+  "seconds": 1033.9,
+  "text": "There were 10 commits that landed on March 28, 2025, in India Standard Time (IST).\n\nANSWER: 10",
+  "env": "experiment"
+ },
+ {
+  "trace": "f186cfa15c584fc6a360d83cf8735746",
+  "model": "gemma-4-26b-a4b-it",
+  "server": "original",
+  "at": "2026-12-27T17:40:36+0530",
+  "calls": [
+   {
+    "start_timestamp": "2025-03-27T18:30:00Z",
+    "end_timestamp": "2025-03-28T18:30:00Z",
+    "returned": 10
+   },
+   {
+    "end_timestamp": "2025-03-28T18:30:00Z",
+    "max_count": 100,
+    "start_timestamp": "2025-03-27T18:30:00Z",
+    "returned": 24
+   },
+   {
+    "end_timestamp": "2025-03-27T18:30:00Z",
+    "returned": 10
+   }
+  ],
+  "in": 33871,
+  "out": 10796,
+  "answer": 24,
+  "correct": true,
+  "seconds": 1431.8,
+  "text": "There were 24 commits that landed on March 28, 2025, India time (IST).\n\nANSWER: 24",
+  "env": "experiment"
+ },
+ {
+  "trace": "33c166756e3e477bbe4cee508291477d",
+  "model": "gemma-4-26b-a4b-it",
+  "server": "original",
+  "at": "2026-12-27T18:04:33+0530",
+  "calls": [
+   {
+    "end_timestamp": "2025-03-28T23:59:59+05:30",
+    "start_timestamp": "2025-03-28T00:00:00+05:30",
+    "returned": 10
+   }
+  ],
+  "in": 3178,
+  "out": 4805,
+  "answer": 10,
+  "correct": false,
+  "seconds": 310.8,
+  "text": " git log for the repository at `REPO`, there were 10 commits that landed on March 28, 2025, in India Standard Time (IST).\n\nHere is the breakdown of the commits in IST:\n1. `1be081e`: 2025-03-28 21:44:45 IST\n2. `e276b45`: 2025-03-28 19:51:39 IST\n3. `3baa24b`: 2025-03-28 18:59:54 IST\n4. `1063108`: 2025-03-28 15:51:25 IST\n5. `12af9d8`: 2025-03-28 15:06:25 IST\n6. `73b2b6f`: 2025-03-28 12:53:01 IST\n7. `db4b422`: 2025-03-28 12:24:20 IST\n8. `e37940b`: 2025-03-28 11:42:34 IST\n9. `119aab9`: 2025-03-28 09:29:02 IST\n10. `e4340db`: 2025-03-28 09:15:29 IST\n\nANSWER: 10",
+  "env": "experiment"
  }
 ]
