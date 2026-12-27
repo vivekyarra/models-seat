@@ -1,1 +1,8 @@
-{ "functions": { "api/*.mjs": { "includeFiles": "data/**" } } }
+{
+  "cleanUrls": true,
+  "functions": {
+    "api/*.mjs": {
+      "includeFiles": "data/**"
+    }
+  }
+}

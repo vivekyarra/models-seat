@@ -20,3 +20,9 @@ test("arguments are checked", () => {
   assert.throws(() => cleanArgs({ start_timestamp: "noon-ish" }));
   assert.deepEqual(cleanArgs({ max_count: "", start_timestamp: " " }), {});
 });
+test("the results page shows a right answer at some hours only", async () => {
+  const { byHour } = await import("../lib/seat.mjs");
+  const h = byHour({ start_timestamp: "2025-03-28", end_timestamp: "2025-03-29", max_count: 5000 }, at(12));
+  assert.equal(h.length, 24);
+  assert.ok(h.includes(TRUTH) && h.some((n) => n !== TRUTH), String(h));
+});

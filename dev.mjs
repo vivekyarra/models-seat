@@ -2,7 +2,7 @@
 import http from "node:http"; import { readFileSync } from "node:fs";
 http.createServer(async (req, res) => {
   const p = req.url.split("?")[0];
-  if (!/^\/api\/(prompt|tool|finish)$/.test(p)) { res.setHeader("content-type", "text/html"); return res.end(readFileSync("public/index.html")); }
+  if (!/^\/api\/(prompt|tool|finish|hours)$/.test(p)) { res.setHeader("content-type", "text/html"); return res.end(readFileSync(p === "/results" ? "public/results.html" : "public/index.html")); }
   let b = ""; for await (const c of req) b += c;
   req.body = b ? JSON.parse(b) : {};
   res.status = (c) => ((res.statusCode = c), res);

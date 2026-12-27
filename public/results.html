@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Same search. The answer depends on the hour.</title>
+<meta name="description" content="The official git tool for AI agents gives a different answer depending on the time of day.">
+<style>
+:root{--paper:#f3f1ea;--ink:#1c1b19;--dim:#6b675e;--mark:#d8402b;--ok:#1f6f4a}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace}
+main{height:100dvh;min-height:560px;max-width:960px;margin:0 auto;padding:24px 18px;display:flex;flex-direction:column;gap:12px}
+h1{font:700 clamp(28px,5.6vw,52px)/1.05 Georgia,serif;letter-spacing:-.02em;margin:0}p{margin:0}
+.hours{flex:1;min-height:0;display:grid;grid-template-columns:repeat(24,1fr);gap:3px;align-items:end}
+.col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:clamp(9px,1.6vw,15px)}
+.bar{background:var(--mark);margin-top:3px}.hit .bar{background:var(--ok)}.hit{color:var(--ok);font-weight:700}
+.axis{display:flex;justify-content:space-between;color:var(--dim);font-size:13px}
+.score{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:baseline;border-top:1px solid var(--ink);padding-top:12px}
+.score b{font:700 clamp(24px,4.4vw,38px)/1.1 Georgia,serif}.bad{color:var(--mark)}.good{color:var(--ok)}
+a{color:inherit;font-weight:700}
+</style></head><body><main>
+<h1>Same search. The answer depends on the hour.</h1>
+<p>Commits an AI agent's git tool finds for March 28, by the time of day you ask. The right answer is <b class="good">24</b>.</p>
+<div class="hours" id="hours" role="img"></div>
+<div class="axis"><span>midnight</span><span>noon</span><span>11 pm</span></div>
+<div class="score">
+  <b class="bad">0 of 8</b><span>AI agent, original tool. It dodged this trap, then hit a silent 10-result cutoff and miscounted</span>
+  <b class="good">5 of 8</b><span>same agent, after the tool was changed to state its total and dates</span>
+</div>
+<p><a href="/">Try the agent's job yourself</a></p>
+</main><script type="module">
+const r = await (await fetch("/api/hours")).json(), max = Math.max(...r.byHour), box = document.querySelector("#hours");
+box.setAttribute("aria-label", "Commits found at each hour: " + r.byHour.join(", "));
+for (const n of r.byHour) { const c = document.createElement("div"), b = document.createElement("div"); c.className = n === r.truth ? "col hit" : "col"; c.append(String(n)); b.className = "bar"; b.style.height = (n / max) * 86 + "%"; c.append(b); box.append(c); }
+</script></body></html>
