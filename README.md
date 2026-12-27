@@ -12,6 +12,7 @@ Do an AI agent's job. You get the same question, the same tool and the same plai
 * `agent/fixed_server.py`: the same tool, but it tells you the total and the dates it used
 * `scripts/parity.py`: checks that my copy gives the same text as the real tool. It runs on every pull request
 * `results/agent_runs.json`: every agent run, with its Sentry trace ID
+* `results/human_runs.json`: every human run, with its Sentry trace ID
 
 ## Run the page
 
