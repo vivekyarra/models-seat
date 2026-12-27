@@ -1,0 +1,26 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Kolkata
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm test
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install mcp-server-git==2026.12.25 mcp==2.4.1
+      - name: Compare the JavaScript port with the real MCP server
+        run: |
+          git clone -q --filter=blob:none https://github.com/modelcontextprotocol/servers.git /tmp/servers
+          git -C /tmp/servers checkout -q "$(node -p "JSON.parse(require('fs').readFileSync('data/commits.json')).head")"
+          python scripts/parity.py /tmp/servers 60
