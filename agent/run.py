@@ -1,8 +1,8 @@
 """git-analyst: a small agent loop on open-weight Gemma 4, using the official git MCP server.
 
-usage: python agent/run.py --repo PATH [--model gemma-4-26b-a4b-it] [--runs 1] [--server original|fixed]
+usage: python agent/run.py --repo PATH [--model gemma-4-26b-a4b-it] [--runs 1] [--server original|notice|fixed]
 """
-import argparse,asyncio,json,os,re,sys,time,uuid
+import argparse,asyncio,json,os,random,re,sys,time,uuid
 import httpx,sentry_sdk
 from mcp import ClientSession,StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -28,7 +28,7 @@ def span(op,name,**attrs):
 async def chat(http,model,contents,tools):
     body={"systemInstruction":{"parts":[{"text":SYSTEM}]},"contents":contents,"tools":[{"functionDeclarations":tools}]}
     with span("chat",f"chat {model}",**{"gen_ai.request.model":model,"gen_ai.provider.name":"gcp.gemini","gen_ai.system_instructions":SYSTEM,"gen_ai.input.messages":json.dumps(contents),"gen_ai.tool.definitions":json.dumps(tools)}) as s:
-        for attempt in range(6):
+        for attempt in range(40):
             try:
                 r=await http.post(f"{API}{model}:generateContent",json=body,headers={"x-goog-api-key":ENV["GEMINI_API_KEY"]})
                 if r.status_code==200: break
@@ -36,7 +36,7 @@ async def chat(http,model,contents,tools):
                 if r.status_code not in (429,500,503): raise RuntimeError(r.text[:300])
             except httpx.TimeoutException: why="timeout"
             s.set_attribute("seat.retries",attempt+1); s.set_attribute("seat.last_retry_reason",why)
-            await asyncio.sleep(min(2**attempt*2,20))
+            await asyncio.sleep(min(2**attempt*2,30)*random.uniform(.7,1.3))
         else:
             s.status="error"; s.set_attribute("error.type",why); raise RuntimeError(f"model unavailable: {why}")
         d=r.json(); u=d.get("usageMetadata",{}); think=u.get("thoughtsTokenCount",0)
@@ -49,8 +49,8 @@ async def chat(http,model,contents,tools):
         return content,u
 
 async def once(repo,model,server):
-    module={"original":["-m","mcp_server_git"],"fixed":["agent/fixed_server.py"]}[server]
-    async with stdio_client(StdioServerParameters(command=sys.executable,args=[*module,"--repository",repo])) as (r,w), ClientSession(r,w) as mcp, httpx.AsyncClient(timeout=90) as http:
+    module={"original":["-m","mcp_server_git"],"notice":["agent/fixed_server.py"],"fixed":["agent/fixed_server.py"]}[server]
+    async with stdio_client(StdioServerParameters(command=sys.executable,args=[*module,"--repository",repo],env={**os.environ,"SEAT_FIX":"notice" if server=="notice" else "full"})) as (r,w), ClientSession(r,w) as mcp, httpx.AsyncClient(timeout=90) as http:
         await mcp.initialize()
         tools=[{"name":t.name,"description":t.description,"parameters":clean(t.input_schema)} for t in (await mcp.list_tools()).tools if t.name=="git_log"]
         with sentry_sdk.isolation_scope() as scope, span("invoke_agent","invoke_agent git-analyst",**{"gen_ai.request.model":model,"seat.kind":"model","seat.tool_version":server}) as root:
@@ -80,11 +80,13 @@ async def once(repo,model,server):
 async def main():
     p=argparse.ArgumentParser(); p.add_argument("--repo",required=True); p.add_argument("--model",default="gemma-4-26b-a4b-it"); p.add_argument("--runs",type=int,default=1); p.add_argument("--server",default="original"); p.add_argument("--env",default="experiment"); a=p.parse_args()
     sentry_sdk.init(dsn=ENV["SENTRY_DSN"],traces_sample_rate=1.0,environment=a.env)
-    os.makedirs("runs",exist_ok=True); gate=asyncio.Semaphore(3)
+    os.makedirs("runs",exist_ok=True); gate=asyncio.Semaphore(int(os.environ.get("SEAT_PARALLEL","2")))
     async def one():
         async with gate:
             try: rec=await once(a.repo,a.model,a.server)
-            except Exception as e: print("FAILED",ascii(str(e.exceptions[0] if hasattr(e,"exceptions") else e))[:200],flush=True); return
+            except Exception as e:
+                while hasattr(e,"exceptions"): e=e.exceptions[0]
+                print("FAILED",ascii(repr(e))[:300],flush=True); return
             open("runs/results.jsonl","a",encoding="utf-8").write(json.dumps({**rec,"env":a.env})+"\n")
             print({k:rec[k] for k in("answer","calls","in","out","seconds","trace")},flush=True)
     await asyncio.gather(*(one() for _ in range(a.runs))); sentry_sdk.flush(10)
