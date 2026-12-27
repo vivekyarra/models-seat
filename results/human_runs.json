@@ -1,0 +1,101 @@
+[
+ {
+  "trace": "50c91d5945904d4d954e7e2a7278a428",
+  "answer": 10,
+  "searches": [
+   {
+    "start_timestamp": "2024-03-28T0:00",
+    "end_timestamp": "2024-03-28T12:59",
+    "returned": 0
+   },
+   {
+    "start_timestamp": "2025-03-28T0:00",
+    "end_timestamp": "2025-03-28T12:59",
+    "returned": 10
+   },
+   {
+    "max_count": 1000,
+    "start_timestamp": "2025-03-28T0:00",
+    "end_timestamp": "2025-03-28T12:59",
+    "returned": 19
+   },
+   {
+    "start_timestamp": "2025-03-28T0:00",
+    "end_timestamp": "2025-03-28T12:59",
+    "returned": 10
+   }
+  ]
+ },
+ {
+  "trace": "db191c9423ad4dd0ac8fd05223b26960",
+  "answer": 20,
+  "searches": [
+   {
+    "returned": 10
+   }
+  ]
+ },
+ {
+  "trace": "f08212d8d7c24881b59a32c90f68bfdd",
+  "answer": 10,
+  "searches": [
+   {
+    "returned": 10
+   }
+  ]
+ },
+ {
+  "trace": "71fa49725ecd4529ab5214a41d9c6e49",
+  "answer": 10,
+  "searches": [
+   {
+    "returned": 10
+   }
+  ]
+ },
+ {
+  "trace": "752e11f9ac6a454aada42021dcedc5e1",
+  "answer": 10,
+  "searches": [
+   {
+    "returned": 10
+   }
+  ]
+ },
+ {
+  "trace": "ca3d2092d8054c8b86a9ab93cc487468",
+  "answer": 10,
+  "searches": [
+   {
+    "returned": 10
+   }
+  ]
+ },
+ {
+  "trace": "1eacad4f625c40b4bf4e0b5eeb41f0b4",
+  "answer": 10,
+  "searches": [
+   {
+    "returned": 10
+   }
+  ]
+ },
+ {
+  "trace": "fb0d0f1eb6b84784b28ec661d22c1ca5",
+  "answer": 10,
+  "searches": [
+   {
+    "returned": 10
+   }
+  ]
+ },
+ {
+  "trace": "d2baac8d175e44a29ffd2c12f24a07c9",
+  "answer": 10,
+  "searches": [
+   {
+    "returned": 10
+   }
+  ]
+ }
+]
