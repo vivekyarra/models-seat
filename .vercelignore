@@ -1,0 +1,8 @@
+agent
+pilots
+scripts
+test
+runs
+.venv
+.env*
+dev.mjs
